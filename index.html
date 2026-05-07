@@ -3,96 +3,429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deal Finder - Online Shopping Angebote</title>
-    <link rel="stylesheet" href="style.css">
+    <title>💰 Deal Finder - Die beste Suchmaschine für Online Deals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        select, input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .results {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .result-count {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .deal-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .deal-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .deal-info h3 {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .deal-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+
+        .source-amazon {
+            background: #FFC220;
+            color: #000;
+        }
+
+        .source-ebay {
+            background: #E53238;
+            color: white;
+        }
+
+        .source-alternate {
+            background: #0099FF;
+            color: white;
+        }
+
+        .deal-price-section {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .price {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .discount {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .rating {
+            color: #FFB800;
+            font-size: 0.9em;
+        }
+
+        .deal-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .deal-link:hover {
+            background: #764ba2;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .search-wrapper {
+                flex-direction: column;
+            }
+
+            .deal-item {
+                grid-template-columns: 1fr;
+            }
+
+            .deal-price-section {
+                text-align: left;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🛍️ Deal Finder</h1>
-            <p>Finde die besten Angebote für Kleidung, Taschen und Möbel!</p>
+            <h1>💰 Deal Finder</h1>
+            <p class="tagline">Die beste Suchmaschine für Online Deals auf Amazon, eBay und Alternate</p>
         </header>
 
-        <div class="search-section">
-            <div class="search-box">
-                <input 
-                    type="text" 
-                    id="searchInput" 
-                    placeholder="Was suchst du? z.B. 'schwarze Jeans', 'moderne Lampe'"
-                    class="search-input"
-                >
-                <button onclick="performSearch()" class="search-btn">Suchen</button>
+        <div class="search-box">
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="Z.B. Laptop, PlayStation 5, iPhone..." />
+                <button onclick="searchDeals()">🔍 Suchen</button>
             </div>
 
             <div class="filters">
                 <div class="filter-group">
-                    <label for="category">Kategorie:</label>
-                    <select id="category" class="filter-select">
-                        <option value="">Alle Kategorien</option>
-                        <option value="kleidung">Kleidung</option>
-                        <option value="taschen">Taschen</option>
-                        <option value="möbel">Möbel</option>
+                    <label for="sourceFilter">Shop:</label>
+                    <select id="sourceFilter" onchange="filterDeals()">
+                        <option value="">Alle Shops</option>
+                        <option value="Amazon">🟨 Amazon</option>
+                        <option value="eBay">🔴 eBay</option>
+                        <option value="Alternate">🔵 Alternate</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
-                    <label for="priceMin">Preis von:</label>
-                    <input type="number" id="priceMin" placeholder="0" min="0" class="filter-input">
+                    <label for="minPrice">Min. Preis (€):</label>
+                    <input type="number" id="minPrice" placeholder="0" onchange="filterDeals()" />
                 </div>
 
                 <div class="filter-group">
-                    <label for="priceMax">Preis bis:</label>
-                    <input type="number" id="priceMax" placeholder="999" min="0" class="filter-input">
+                    <label for="maxPrice">Max. Preis (€):</label>
+                    <input type="number" id="maxPrice" placeholder="10000" onchange="filterDeals()" />
                 </div>
-
-                <div class="filter-group">
-                    <label for="website">Website:</label>
-                    <select id="website" class="filter-select">
-                        <option value="">Alle Websites</option>
-                        <option value="amazon">Amazon</option>
-                        <option value="ebay">eBay</option>
-                        <option value="zalando">Zalando</option>
-                        <option value="ikea">IKEA</option>
-                        <option value="otto">Otto</option>
-                        <option value="shein">Shein</option>
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label for="sortBy">Sortieren nach:</label>
-                    <select id="sortBy" class="filter-select">
-                        <option value="relevance">Relevanz</option>
-                        <option value="price-low">Preis: Niedrig bis Hoch</option>
-                        <option value="price-high">Preis: Hoch bis Niedrig</option>
-                        <option value="rating">Bewertung</option>
-                        <option value="newest">Neueste</option>
-                    </select>
-                </div>
-
-                <button onclick="resetFilters()" class="reset-btn">Filter zurücksetzen</button>
             </div>
         </div>
 
-        <div class="results-section">
-            <div id="loadingSpinner" class="loading" style="display: none;">
-                <div class="spinner"></div>
-                <p>Suche läuft...</p>
-            </div>
-
-            <div id="resultsInfo" class="results-info" style="display: none;">
-                <p>Gefunden: <span id="resultCount">0</span> Angebote</p>
-            </div>
-
-            <div id="results" class="results-grid">
-                <!-- Ergebnisse werden hier eingefügt -->
-            </div>
-
-            <div id="noResults" class="no-results" style="display: none;">
-                <p>❌ Keine Angebote gefunden. Versuche andere Suchbegriffe!</p>
+        <div class="results">
+            <div id="resultsContainer">
+                <div class="empty">👇 Gib oben einen Begriff ein und drücke 'Suchen'</div>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        let allDeals = [];
+
+        async function searchDeals() {
+            const query = document.getElementById('searchInput').value.trim();
+
+            if (!query) {
+                alert('Bitte gib einen Suchbegriff ein!');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/search?query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(`Fehler: ${data.error}`);
+                } else {
+                    allDeals = data.deals || [];
+                    displayResults(allDeals);
+                }
+            } catch (error) {
+                showError(`Verbindungsfehler: ${error.message}. Stelle sicher, dass der Server läuft (npm start)`);
+            }
+        }
+
+        function filterDeals() {
+            const source = document.getElementById('sourceFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filtered = allDeals.filter(deal => {
+                const dealPrice = parseFloat(deal.price);
+                return (!source || deal.source === source) &&
+                       dealPrice >= minPrice &&
+                       dealPrice <= maxPrice;
+            });
+
+            displayResults(filtered);
+        }
+
+        function displayResults(deals) {
+            const container = document.getElementById('resultsContainer');
+
+            if (deals.length === 0) {
+                container.innerHTML = '<div class="empty">😕 Keine Deals gefunden. Versuche einen anderen Suchbegriff!</div>';
+                return;
+            }
+
+            let html = `<div class="result-header"><div class="result-count">🎯 ${deals.length} Deal${deals.length !== 1 ? 's' : ''} gefunden</div></div>`;
+
+            deals.forEach(deal => {
+                const sourceBadgeClass = `source-${deal.source.toLowerCase()}`;
+                html += `
+                    <div class="deal-item">
+                        <div class="deal-info">
+                            <h3>${deal.title}</h3>
+                            <div class="deal-meta">
+                                <span class="source-badge ${sourceBadgeClass}">${deal.source}</span>
+                                <span class="rating">⭐ ${deal.rating}</span>
+                            </div>
+                            <a href="${deal.link}" target="_blank" class="deal-link">Zum Angebot →</a>
+                        </div>
+                        <div class="deal-price-section">
+                            <div class="price">€${parseFloat(deal.price).toFixed(2)}</div>
+                            ${deal.discount !== '0%' ? `<div class="discount">${deal.discount}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function showLoading() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    🔍 Suche läuft auf Amazon, eBay und Alternate...
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('resultsContainer').innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Enter-Taste zum Suchen
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchDeals();
+        });
+    </script>
 </body>
 </html>
